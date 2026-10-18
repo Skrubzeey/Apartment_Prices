@@ -62,6 +62,8 @@ Planowany stos technologiczny:
 - scikit-learn
 - XGBoost / CatBoost
 - Jupyter Notebook
+- Docker Compose
+- Jenkins
 
 ## 🚀 Uruchomienie projektu
 TBC
