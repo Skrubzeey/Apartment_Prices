@@ -69,5 +69,3 @@ TBC
 
 - [Apartment Prices in Poland – Kaggle](https://www.kaggle.com/datasets/krzysztofjamroz/apartment-prices-in-poland)
 - [Apartment for Sale in Poland – Data Analysis](https://www.kaggle.com/code/krzysztofjamroz/apartment-for-sale-in-poland-data-analysis)
-
-Przed publikacją repozytorium należy sprawdzić warunki licencyjne zbioru danych oraz określić licencję dla własnego kodu i materiałów.
