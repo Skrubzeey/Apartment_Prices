@@ -8,3 +8,4 @@ numpy
 pre-commit
 ruff
 black
+kedro
