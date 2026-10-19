@@ -5,3 +5,6 @@ jupyter
 matplotlib
 seaborn
 numpy
+pre-commit
+ruff
+black
