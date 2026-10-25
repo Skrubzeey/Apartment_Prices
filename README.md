@@ -27,26 +27,38 @@ Dane mają charakter ofertowy, dlatego przewidywane wartości należy interpreto
 ## 🗂️ Struktura projektu
 
 ```text
-apartment-price-prediction/
+Apartment_Prices/
+│
+├── apartment-price-prediction/        # Projekt Kedro
+│   ├── conf/
+│   │   ├── base/                      # Współdzielona konfiguracja Kedro
+│   │   └── local/                     # Lokalna konfiguracja i sekrety
+│   ├── data/
+│   │   ├── 01_raw/                    # Dane wejściowe Kedro
+│   │   ├── 02_intermediate/
+│   │   ├── 03_primary/
+│   │   ├── 04_feature/
+│   │   ├── 05_model_input/
+│   │   ├── 06_models/
+│   │   ├── 07_model_output/
+│   │   └── 08_reporting/
+│   ├── notebooks/
+│   ├── src/apartment_price_prediction/ # Kod pakietu i pipeline'y Kedro
+│   ├── tests/
+│   ├── pyproject.toml
+│   └── requirements.txt
 │
 ├── data/
-│   ├── raw/                  # Oryginalne pliki CSV
-│   └── processed/            # Dane po przetworzeniu
-│
-├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   ├── 02_data_preprocessing.ipynb
-│   ├── 03_feature_engineering.ipynb
-│   └── 04_modeling_and_evaluation.ipynb
-│
-├── src/
-│   ├── data/                 # Wczytywanie i przygotowanie danych
-│   ├── features/              # Inżynieria cech
-│   └── models/                # Trenowanie i ewaluacja modeli
-│
-├── models/                    # Wytrenowane modele
-├── reports/                   # Wykresy i wyniki analiz
-├── requirements.txt
+│   ├── raw/                  # Lokalne pliki CSV, pomijane przez Git
+│   └── processed/            # Lokalne dane przetworzone, pomijane przez Git
+├── models/                   # Lokalne artefakty modeli
+├── notebooks/                # Notatniki poza projektem Kedro
+├── reports/                  # Lokalne raporty i wykresy
+├── src/                      # Pozostałe moduły projektu
+├── .env.example
+├── .pre-commit-config.yaml
+├── pyproject.toml            # Konfiguracja narzędzi repozytorium
+├── requirements.txt          # Wspólne zależności projektu
 └── README.md
 ```
 
@@ -66,7 +78,28 @@ Planowany stos technologiczny:
 - Jenkins
 
 ## 🚀 Uruchomienie projektu
-TBC
+
+Polecenia Kedro uruchamiaj z katalogu `apartment-price-prediction/`:
+
+```bash
+cd apartment-price-prediction
+kedro info
+```
+
+Po dodaniu pipeline'ów można uruchomić przetwarzanie danych:
+
+```bash
+kedro run
+```
+
+Obecnie projekt zawiera szablon Kedro bez węzłów pipeline'u, dlatego `kedro run` nie wykona jeszcze przetwarzania.
+
+Po zakończeniu pracy wróć do katalogu głównego repozytorium przed użyciem poleceń Git:
+
+```bash
+cd ..
+```
+
 ## 📚 Referencje
 
 - [Apartment Prices in Poland – Kaggle](https://www.kaggle.com/datasets/krzysztofjamroz/apartment-prices-in-poland)
@@ -76,15 +109,15 @@ TBC
 
 ### Wymagania
 
-- Python w wersji zgodnej z konfiguracją projektu Kedro.
+- Python 3.10 lub nowszy.
 - Git.
 - pip.
 
 ### 1. Sklonuj repozytorium
 
 ```bash
-git clone <URL_REPOZYTORIUM>
-cd apartment-price-prediction
+git clone https://github.com/Skrubzeey/Apartment_Prices.git
+cd Apartment_Prices
 ```
 
 ### 2. Utwórz środowisko wirtualne
@@ -121,41 +154,44 @@ Zaktualizuj pip:
 python -m pip install --upgrade pip
 ```
 
-Zainstaluj zależności projektu:
+Zainstaluj wspólne zależności projektu z katalogu głównego:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Jeśli repozytorium zawiera plik `requirements-dev.txt`, zainstaluj również narzędzia deweloperskie:
+Następnie zainstaluj projekt Kedro wraz z zależnościami deweloperskimi:
 
 ```bash
-python -m pip install -r requirements-dev.txt
+cd apartment-price-prediction
+python -m pip install -e ".[dev]"
+cd ..
 ```
 
-Plik `requirements-dev.txt` powinien zawierać narzędzia takie jak `pre-commit`, `ruff` i `black`, jeśli są używane w projekcie.
+Zależności projektu Kedro są opisane w `apartment-price-prediction/pyproject.toml`. Opcja `[dev]` dołącza między innymi `pytest` i narzędzia potrzebne do kontroli kodu.
 
 ### 4. Skonfiguruj pre-commit
 
 Zainstaluj lokalne hooki Git:
 
 ```bash
-pre-commit install
+python -m pre_commit install
 ```
 
 Uruchom wszystkie kontrole dla plików w repozytorium:
 
 ```bash
-pre-commit run --all-files
+python -m pre_commit run --all-files
 ```
 
 Hooki będą automatycznie uruchamiane przed kolejnymi commitami.
 
 ### 5. Sprawdź konfigurację Kedro
 
-Wyświetl informacje o projekcie:
+Przejdź do katalogu projektu Kedro i wyświetl informacje o projekcie:
 
 ```bash
+cd apartment-price-prediction
 kedro info
 ```
 
@@ -165,17 +201,25 @@ Jeśli pipeline'y zostały już zdefiniowane, możesz uruchomić przetwarzanie d
 kedro run
 ```
 
+Po zakończeniu pracy wróć do katalogu głównego repozytorium:
+
+```bash
+cd ..
+```
+
 ### 6. Przygotuj dane
 
 Pobierz zbiór [Apartment Prices in Poland – Kaggle](https://www.kaggle.com/datasets/krzysztofjamroz/apartment-prices-in-poland).
 
-Umieść 11 plików `apartments_pl_YYYY_MM.csv` w katalogu:
+Umieść 11 plików `apartments_pl_YYYY_MM.csv` w katalogu danych wejściowych Kedro:
 
 ```text
-data/01_raw/
+apartment-price-prediction/data/01_raw/
 ```
 
-Katalogi i ścieżki powinny być zgodne z konfiguracją w `conf/base/catalog.yml`.
+Katalogi i ścieżki powinny być zgodne z konfiguracją w `apartment-price-prediction/conf/base/catalog.yml`. Pliki w `data/raw/` w katalogu głównym są lokalnymi danymi pomijanymi przez Git i nie są obecnie katalogiem wejściowym Kedro.
+
+Jeżeli projekt wymaga danych uwierzytelniających, umieść je w lokalnym pliku `apartment-price-prediction/conf/local/credentials.yml`. Ten plik jest wykluczony z Git i nie powinien być commitowany.
 
 ### 7. Praca z Git
 
@@ -199,5 +243,6 @@ Następnie utwórz Pull Request do brancha `main`.
 ### Uwagi
 
 - Nie commituj środowiska `.venv/`, lokalnych sekretów ani surowych danych, jeśli repozytorium nie jest przeznaczone do ich przechowywania.
+- Plik `.env` utwórz na podstawie `.env.example`, jeśli projekt będzie korzystał ze zmiennych środowiskowych.
 - Konfiguracje `pyproject.toml` i `.pre-commit-config.yaml` powinny być wersjonowane w Git.
 - Jeśli zmienisz zależności projektu, zaktualizuj odpowiedni plik z zależnościami.
