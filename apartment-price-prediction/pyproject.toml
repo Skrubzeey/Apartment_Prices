@@ -80,5 +80,8 @@ ignore = [
     "E501",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*" = ["T201", "PLR2004", "F821"]
+
 [tool.kedro_telemetry]
 project_id = "d90a7b792dc6488dad1a65d7b261b434"
