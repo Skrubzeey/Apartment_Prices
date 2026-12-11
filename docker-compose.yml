@@ -1,0 +1,17 @@
+services:
+  minio:
+    image: bitnamilegacy/minio:latest
+    container_name: minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"   # API - tego używa DVC
+      - "9001:9001"   # konsola webowa
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_DEFAULT_BUCKETS: dvc-store
+    volumes:
+      - minio-data:/bitnami/minio/data
+
+volumes:
+  minio-data:
