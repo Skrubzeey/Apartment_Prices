@@ -1,12 +1,6 @@
-"""
-This is a boilerplate pipeline 'data_processing'
-generated using Kedro 1.7.0
-"""
+from kedro.pipeline import Pipeline, node
 
-from kedro.pipeline import node, Pipeline  # noqa
-
-
-from .nodes import ingest_snapshots
+from .nodes import ingest_snapshots, validate_apartments
 
 
 def create_pipeline(**kwargs) -> Pipeline:
@@ -17,6 +11,12 @@ def create_pipeline(**kwargs) -> Pipeline:
                 inputs="raw_snapshots",
                 outputs="apartments_ingested",
                 name="ingest_snapshots_node",
+            ),
+            node(
+                func=validate_apartments,
+                inputs=["apartments_ingested", "params:validation"],
+                outputs="apartments_validated",
+                name="validate_apartments_node",
             ),
         ]
     )

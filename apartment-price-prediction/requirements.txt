@@ -4,3 +4,4 @@ notebook
 kedro~=1.7.0
 kedro-datasets[pandas-csvdataset]
 dvc[s3]>=3.0
+pandera>=0.24

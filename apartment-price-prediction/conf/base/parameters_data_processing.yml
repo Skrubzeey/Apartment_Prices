@@ -1,5 +1,17 @@
-# This is a boilerplate parameters config generated for pipeline 'data_processing'
-# using Kedro 1.7.0.
-#
-# Documentation for this file format can be found in "Parameters"
-# Link: https://docs.kedro.org/en/1.7.0/configuration/parameters.html
+validation:
+  price:
+    min: 10000
+    max: 50000000
+  square_meters:
+    min: 10
+    max: 1000
+  max_rooms: 10
+  min_build_year: 1800
+  max_build_year: 2026
+  max_missing_ratio: 0.5
+  missing_check_columns:
+    - floor
+    - floorCount
+    - buildYear
+    - type
+    - buildingMaterial
