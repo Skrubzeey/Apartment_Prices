@@ -18,3 +18,8 @@ apartments_ingested:
   filepath: data/02_intermediate/apartments_ingested.csv
   save_args:
     index: false
+  fs_args:
+    open_args_save:
+      mode: w
+      newline: ""
+      encoding: utf-8
