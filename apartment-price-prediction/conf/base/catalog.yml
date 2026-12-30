@@ -5,3 +5,21 @@
 apartments_intermediate:
   type: pandas.CSVDataset
   filepath: data/02_intermediate/apartments_intermediate.csv
+
+raw_snapshots:
+  type: partitions.PartitionedDataset
+  path: data/01_raw
+  dataset:
+    type: pandas.CSVDataset
+  filename_suffix: ".csv"
+
+apartments_ingested:
+  type: pandas.CSVDataset
+  filepath: data/02_intermediate/apartments_ingested.csv
+  save_args:
+    index: false
+  fs_args:
+    open_args_save:
+      mode: w
+      newline: ""
+      encoding: utf-8
