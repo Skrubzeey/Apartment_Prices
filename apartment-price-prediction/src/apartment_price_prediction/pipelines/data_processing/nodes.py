@@ -45,3 +45,55 @@ def validate_apartments(df: pd.DataFrame, params: dict) -> pd.DataFrame:
         raise
     logger.info("Walidacja OK: %s wierszy", len(validated))
     return validated
+
+
+def clean_apartments(df: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """Czyszczenie danych - odwzorowanie kroków z notebooka EDA."""
+    df = df.copy()
+
+    # Krok 1: braki w odległościach -> średnia dla miasta
+    dist_cols = params["distance_columns"]
+    df[dist_cols] = df[dist_cols].fillna(
+        df.groupby(params["group_column"])[dist_cols].transform("mean")
+    )
+
+    # Kroki 2-4: proste uzupełnienia
+    for col in params["fill_zero_columns"]:
+        df[col] = df[col].fillna(0)
+    for col in params["fill_no_columns"]:
+        df[col] = df[col].fillna("no")
+
+    # Krok 5: usunięcie kolumn z udziałem braków powyżej progu
+    column_limit = len(df) * params["max_missing_column_ratio"]
+    dropped_columns = df.columns[df.isna().sum() > column_limit].tolist()
+    df = df.loc[:, df.isna().sum() <= column_limit]
+    logger.info("Usunięte kolumny: %s", dropped_columns)
+
+    # Krok 6: usunięcie wierszy z brakami w kolumnach z dużą liczbą braków
+    rows_before = len(df)
+    columns_to_clean = df.columns[df.isna().sum() > params["max_missing_rows_count"]]
+    df = df.dropna(subset=columns_to_clean)
+    logger.info(
+        "Usunięte wiersze (braki w %s): %s -> %s",
+        list(columns_to_clean),
+        rows_before,
+        len(df),
+    )
+
+    return df
+
+
+def create_features(df: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """Kodowanie cech - odwzorowanie kroków z notebooka EDA."""
+    df = df.copy()
+
+    # Krok 7: yes/no -> 1/0
+    for col in params["binary_columns"]:
+        df[col] = df[col].map({"yes": 1, "no": 0})
+
+    # Krok 8: miesiąc ogłoszenia jako data
+    date_col = params["date_column"]
+    df[date_col] = pd.to_datetime(df[date_col], format=params["date_format"])
+
+    logger.info("Dane po przetworzeniu: %s", df.shape)
+    return df

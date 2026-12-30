@@ -23,3 +23,14 @@ apartments_ingested:
       mode: w
       newline: ""
       encoding: utf-8
+
+apartments_features:
+  type: pandas.CSVDataset
+  filepath: data/04_feature/apartments_features.csv
+  save_args:
+    index: false
+  fs_args:
+    open_args_save:
+      mode: w
+      newline: ""
+      encoding: utf-8

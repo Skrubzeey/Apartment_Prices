@@ -3,6 +3,8 @@ import pytest
 from pandera.errors import SchemaErrors
 
 from apartment_price_prediction.pipelines.data_processing.nodes import (
+    clean_apartments,
+    create_features,
     ingest_snapshots,
     validate_apartments,
 )
@@ -73,3 +75,54 @@ def test_validation_fails_on_duplicate_listing_in_same_month():
     df.loc[1, "id"] = "a1"
     with pytest.raises(SchemaErrors):
         validate_apartments(df, VALIDATION_PARAMS)
+
+
+CLEANING_PARAMS = {
+    "distance_columns": ["schoolDistance"],
+    "group_column": "city",
+    "fill_zero_columns": ["floor", "floorCount"],
+    "fill_no_columns": ["hasElevator"],
+    "max_missing_column_ratio": 0.5,
+    "max_missing_rows_count": 0,
+}
+
+
+def test_cleaning_follows_notebook_steps():
+    df = pd.DataFrame(
+        {
+            "city": ["a", "a", "b"],
+            "schoolDistance": [None, 1.0, 3.0],
+            "floor": [None, 2.0, 3.0],
+            "floorCount": [None, 5.0, 5.0],
+            "hasElevator": [None, "yes", "no"],
+            "buildYear": [2000.0, None, 1990.0],
+            "condition": [None, None, "good"],
+        }
+    )
+    result = clean_apartments(df, CLEANING_PARAMS)
+
+    assert "condition" not in result.columns
+    assert len(result) == 2
+    first = result.iloc[0]
+    assert first["schoolDistance"] == 1.0
+    assert first["floor"] == 0
+    assert first["floorCount"] == 0
+    assert first["hasElevator"] == "no"
+
+
+def test_features_encode_binary_and_parse_date():
+    df = pd.DataFrame(
+        {
+            "hasBalcony": ["yes", "no"],
+            "source_month": ["2023-08", "2024-06"],
+        }
+    )
+    params = {
+        "binary_columns": ["hasBalcony"],
+        "date_column": "source_month",
+        "date_format": "%Y-%m",
+    }
+    result = create_features(df, params)
+
+    assert list(result["hasBalcony"]) == [1, 0]
+    assert result.loc[0, "source_month"] == pd.Timestamp("2023-08-01")
