@@ -3,6 +3,9 @@ import re
 from collections.abc import Callable
 
 import pandas as pd
+from pandera.errors import SchemaErrors
+
+from .schemas import build_apartments_schema
 
 logger = logging.getLogger(__name__)
 
@@ -26,3 +29,19 @@ def ingest_snapshots(partitions: dict[str, Callable[[], pd.DataFrame]]) -> pd.Da
         raise ValueError("Brak snapshotów apartments_pl_RRRR_MM w data/01_raw")
 
     return pd.concat(frames, ignore_index=True)
+
+
+def validate_apartments(df: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """Waliduje dane po ingeście; przerywa pipeline, jeśli dane są niepoprawne."""
+    schema = build_apartments_schema(params)
+    try:
+        validated = schema.validate(df, lazy=True)
+    except SchemaErrors as err:
+        logger.error(
+            "Walidacja nie przeszła (%s błędów). Przykłady:\n%s",
+            len(err.failure_cases),
+            err.failure_cases.head(20).to_string(),
+        )
+        raise
+    logger.info("Walidacja OK: %s wierszy", len(validated))
+    return validated
