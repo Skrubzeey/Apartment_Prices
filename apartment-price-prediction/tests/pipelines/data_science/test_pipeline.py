@@ -1,3 +1,13 @@
+"""
+This is a boilerplate test file for pipeline 'data_science'
+generated using Kedro 1.7.0.
+Please add your pipeline tests here.
+
+Kedro recommends using `pytest` framework, more info about it can be found
+in the official documentation:
+https://docs.pytest.org/en/latest/getting-started.html
+"""
+
 import pandas as pd
 import pytest
 
@@ -5,6 +15,7 @@ from apartment_price_prediction.pipelines.data_science.nodes import (
     cross_validate_baseline,
     split_by_time,
     time_series_folds,
+    train_and_compare_models,
 )
 
 SPLIT_PARAMS = {
@@ -59,3 +70,46 @@ def test_baseline_cv_returns_metrics():
 
     assert metrics["baseline_cv_mae"] > 0
     assert metrics["cv_splits"] == 2
+
+
+MODEL_PARAMS = {
+    "target": "price",
+    "drop_columns": ["id", "price", "source_month"],
+    "categorical_columns": ["city"],
+    "random_state": 42,
+    "candidates": {
+        "linear_regression": {},
+        "random_forest": {"n_estimators": 10, "max_depth": 3},
+    },
+}
+
+
+def make_training_df(months: list[str]) -> pd.DataFrame:
+    rows = []
+    for month in months:
+        for i in range(20):
+            sqm = 30 + i * 3
+            city = "a" if i % 2 == 0 else "b"
+            bonus = 50000 if city == "a" else 0
+            rows.append(
+                {
+                    "id": f"{month}-{i}",
+                    "source_month": pd.Timestamp(month),
+                    "city": city,
+                    "squareMeters": float(sqm),
+                    "price": sqm * 10000 + bonus,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_training_returns_best_model_and_report():
+    train = make_training_df(["2024-01-01", "2024-02-01", "2024-03-01"])
+    val = make_training_df(["2024-04-01"])
+
+    model, report = train_and_compare_models(train, val, SPLIT_PARAMS, MODEL_PARAMS)
+
+    assert report["best_model"] in MODEL_PARAMS["candidates"]
+    assert set(report["models"]) == set(MODEL_PARAMS["candidates"])
+    predictions = model.predict(val.drop(columns=["id", "price", "source_month"]))
+    assert len(predictions) == len(val)

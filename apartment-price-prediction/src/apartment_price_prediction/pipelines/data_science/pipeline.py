@@ -5,7 +5,7 @@ generated using Kedro 1.7.0
 
 from kedro.pipeline import Pipeline, node
 
-from .nodes import cross_validate_baseline, split_by_time
+from .nodes import cross_validate_baseline, split_by_time, train_and_compare_models
 
 
 def create_pipeline(**kwargs) -> Pipeline:
@@ -22,6 +22,12 @@ def create_pipeline(**kwargs) -> Pipeline:
                 inputs=["train_set", "params:split"],
                 outputs="baseline_cv_metrics",
                 name="cross_validate_baseline_node",
+            ),
+            node(
+                func=train_and_compare_models,
+                inputs=["train_set", "val_set", "params:split", "params:models"],
+                outputs=["best_model", "model_comparison"],
+                name="train_and_compare_models_node",
             ),
         ]
     )
