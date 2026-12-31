@@ -1,3 +1,10 @@
+# This is a boilerplate parameters config generated for pipeline 'data_processing'
+# using Kedro 1.7.0.
+#
+# Documentation for this file format can be found in "Parameters"
+# Link: https://docs.kedro.org/en/1.7.0/configuration/parameters.html
+
+
 validation:
   price:
     min: 10000
@@ -15,3 +22,31 @@ validation:
     - buildYear
     - type
     - buildingMaterial
+
+cleaning:
+  distance_columns:
+    - schoolDistance
+    - clinicDistance
+    - postOfficeDistance
+    - kindergartenDistance
+    - restaurantDistance
+    - collegeDistance
+    - pharmacyDistance
+  group_column: city
+  fill_zero_columns:
+    - floor
+    - floorCount
+  fill_no_columns:
+    - hasElevator
+  max_missing_column_ratio: 0.5
+  max_missing_rows_count: 10000
+
+features:
+  binary_columns:
+    - hasElevator
+    - hasBalcony
+    - hasParkingSpace
+    - hasSecurity
+    - hasStorageRoom
+  date_column: source_month
+  date_format: "%Y-%m"
