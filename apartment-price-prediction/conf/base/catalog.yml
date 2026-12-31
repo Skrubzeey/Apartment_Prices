@@ -27,6 +27,9 @@ apartments_ingested:
 apartments_features:
   type: pandas.CSVDataset
   filepath: data/04_feature/apartments_features.csv
+  load_args:
+    parse_dates:
+      - source_month
   save_args:
     index: false
   fs_args:
@@ -34,3 +37,15 @@ apartments_features:
       mode: w
       newline: ""
       encoding: utf-8
+
+baseline_cv_metrics:
+  type: json.JSONDataset
+  filepath: data/08_reporting/baseline_cv_metrics.json
+
+best_model:
+  type: pickle.PickleDataset
+  filepath: data/06_models/best_model.pkl
+
+model_comparison:
+  type: json.JSONDataset
+  filepath: data/08_reporting/model_comparison.json

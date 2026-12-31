@@ -6,8 +6,7 @@ project's structure, and in files named test_*.py.
 
 from pathlib import Path
 
-import pytest
-from kedro.framework.session import KedroSession
+from kedro.framework.project import pipelines
 from kedro.framework.startup import bootstrap_project
 
 # The tests below are here for the demonstration purpose
@@ -21,8 +20,6 @@ class TestKedroRun:
         # the default project template contains no pipelines.
         bootstrap_project(Path.cwd())
 
-        with pytest.raises(Exception) as excinfo:
-            with KedroSession.create(project_path=Path.cwd()) as session:
-                session.run()
-
-        assert "Pipeline contains no nodes" in str(excinfo.value)
+        assert "data_processing" in pipelines
+        assert "data_science" in pipelines
+        assert "__default__" in pipelines
